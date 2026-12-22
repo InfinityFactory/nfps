@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+# The tests only read the code: no write access for the token.
+permissions:
+  contents: read
+
+jobs:
+  game:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install cc65 and Pillow
+        run: |
+          brew install cc65
+          python3 -m venv .venv
+          .venv/bin/pip install pillow
+      - name: Build from nothing
+        run: |
+          rm -rf dist
+          make PY=.venv/bin/python
+      - name: Play the ten levels and run the other tests
+        run: make test PY=.venv/bin/python

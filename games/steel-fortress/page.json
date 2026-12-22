@@ -1,0 +1,12 @@
+{
+ "title": "Steel Fortress",
+ "version": "1.1.0",
+ "help": "Click the game, then press Enter to start (Q to enter a code). Arrow keys to move and turn, space to fire, Shift + left/right to strafe, Shift + up + left/right to circle around an enemy, Q to change weapon, Enter for the map. Push against doors, and walls, to open them",
+ "source": "https://github.com/InfinityFactory/nfps",
+ "notice": [
+  "Steel Fortress, made with the NFPS engine. Copyright (c) 2026 Infinity Factory.",
+  "Code: GNU GPL, version 3 only, without any warranty. Pictures, maps, story, music and sounds: CC BY-NC-ND 4.0,",
+  "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode"
+ ],
+ "footer": "© 2026 Infinity Factory. Code under the GNU GPL 3, contents under CC BY-NC-ND 4.0, no warranty. Emulator: jsnes, © Ben Firshman, Apache License 2.0. Not affiliated with or endorsed by Nintendo."
+}

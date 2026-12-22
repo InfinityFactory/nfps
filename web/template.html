@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>/*TITLE*/</title>
+<!-- /*NOTICE*/
+The full texts of the GNU GPL and of the Apache License are at the end of this file. -->
+<meta name="viewport" content="width=device-width">
+<style>body{margin:0;background:#181818;color:#ddd;font:16px/1.5 system-ui;text-align:center}canvas{height:min(84vh,94vw);image-rendering:pixelated;display:block;margin:1vh auto}button{font:inherit;padding:2px 12px}footer{margin:1em;font-size:13px;color:#999}a{color:inherit}</style>
+<canvas id="c" width="256" height="240"></canvas>
+/*HELP*/ <button id="b">Sound: press a key</button>
+<footer>/*FOOTER*/</footer>
+<script>/*JSNES*/</script><script>
+const J=window.jsnes,x=c.getContext("2d"),im=x.createImageData(256,240),px=new Uint32Array(im.data.buffer);
+// the emulator fills a ring of samples, the sound card empties it
+const N=16384,ring=new Float32Array(N);let wr=0,rd=0,ac=null,mute=false,lastv=0;
+const Ctx=window.AudioContext||window.webkitAudioContext,rate=(()=>{try{const t=new Ctx(),r=t.sampleRate;t.close();return r}catch(e){return 48000}})();
+const nes=new J.NES({emulateSound:true,sampleRate:rate,onAudioSample(l,r){if(ac&&wr-rd<N-1){ring[wr++&N-1]=(l+r)/2}},onFrame(b){for(let i=0;i<61440;i++)px[i]=b[i]|0xff000000}});
+nes.loadROM(atob("/*ROM*/"));
+function label(){b.textContent="Sound: "+(mute||!ac?"off":"on")}
+function start(){if(ac){if(ac.state=="suspended")ac.resume();return}
+ try{ac=new Ctx({sampleRate:rate});const s=ac.createScriptProcessor(1024,0,1);s.onaudioprocess=e=>{const o=e.outputBuffer.getChannelData(0);
+  if(wr-rd>8192)rd=wr-3072; // too far behind: catch up
+  for(let i=0;i<o.length;i++){if(rd<wr)lastv=ring[rd++&N-1];else lastv*=.995;o[i]=mute?0:lastv*1.3}};s.connect(ac.destination);window.keep=s;ac.resume()}catch(e){console.error(e)}label()}
+c.onclick=()=>{window.focus();start()};window.focus();
+b.onclick=()=>{if(!ac)start();else{mute=!mute;label()}b.blur()};
+const K={ArrowUp:4,ArrowDown:5,ArrowLeft:6,ArrowRight:7,' ':0,Shift:1,Enter:3,q:2,Q:2},T={};
+addEventListener("keydown",e=>{if(e.key in K){start();if(!e.repeat)T[e.key]=performance.now();nes.buttonDown(1,K[e.key]);e.preventDefault()}});
+// a press lasts at least 60 ms, or it could fall between two frames
+addEventListener("keyup",e=>{if(e.key in K){const k=e.key,t=T[k];setTimeout(()=>{if(T[k]===t)nes.buttonUp(1,K[k])},Math.max(0,60-(performance.now()-t)))}});
+addEventListener("blur",()=>{for(const k in K)nes.buttonUp(1,K[k])});
+let l=performance.now(),a=0;(function f(t){a=Math.min(a+(t-l),100);l=t;while(a>16.64){nes.frame();a-=16.64}x.putImageData(im,0,0);requestAnimationFrame(f)})(l);
+</script></html>
+<!--
+/*LICENSES*/
+-->

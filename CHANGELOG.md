@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes are listed here. Versions follow
+[Semantic Versioning](https://semver.org/).
+
+## 1.1.0 - 2026-12-23
+
+First public release.
+
+- B + up + left or right: the player circles around a point 1.6 cells ahead, and
+  the view turns the other way, so an enemy there stays in the middle.
+- Fixed: wrong colours in the first 24 pixels of the top line, in emulators that
+  follow the MMC5 closely.
+- Tested in the emulators jsnes and Mesen 2, not on a real console.
+
+## 1.0.0 - 2026-12-22
+
+First complete version, not published.
+
+- **NFPS**, an engine for first-person shooters on the NES with the MMC5:
+  textured walls, sprites in 16 sizes, doors and secret doors, a map that grows
+  as you explore, pictures with text, music and sound effects.
+- **Steel Fortress**, a complete game made with it: a story, ten levels, seven
+  kinds of soldiers, three weapons and a boss.
+- Tested only in the jsnes emulator.
