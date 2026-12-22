@@ -2,9 +2,10 @@
 
 [![tests](https://github.com/InfinityFactory/nfps/actions/workflows/tests.yml/badge.svg)](https://github.com/InfinityFactory/nfps/actions/workflows/tests.yml)
 
-An engine for first-person shooters on the NES: textured walls in perspective,
-enemies, a boss, weapons, music and sound effects, in a real 6502 ROM that runs
-at 30 to 60 frames per second on an emulated console.
+An engine for first-person shooters on the NES: walls in perspective, built from
+thousands of ready-made tiles, enemies, a boss, weapons, music and sound
+effects, in a real 6502 ROM that runs at 30 to 60 frames per second on an
+emulated console.
 
 It comes with a complete game, **Steel Fortress**: a story told in
 pictures, ten levels, seven kinds of soldiers, three weapons, locked and secret
@@ -128,7 +129,7 @@ of Steel Fortress with your own: they are not free to reuse. See
 | `games/<name>/story.py` | Pictures, pages of text, codes |
 | `games/<name>/level.py` | Soldiers, weapons, messages, songs, sound effects |
 | `games/<name>/look.py` | Walls, door, status panel, sprites |
-| `games/<name>/art/` | Sprite sheets, wall and door textures, pictures of the story |
+| `games/<name>/art/` | Sprite sheets, drawings of walls and doors, pictures of the story |
 | `games/<name>/game.s`, `screens.s`, `hud.s`, `vars.s` | Rules, what happens between levels, status panel and variables, in 6502 assembly |
 | `games/<name>/page.json` | Title and help of the web page |
 

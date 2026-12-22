@@ -18,7 +18,7 @@ First public release.
 First complete version, not published.
 
 - **NFPS**, an engine for first-person shooters on the NES with the MMC5:
-  textured walls, sprites in 16 sizes, doors and secret doors, a map that grows
+  walls in perspective made of tiles, sprites in 16 sizes, doors and secret doors, a map that grows
   as you explore, pictures with text, music and sound effects.
 - **Steel Fortress**, a complete game made with it: a story, ten levels, seven
   kinds of soldiers, three weapons and a boss.
