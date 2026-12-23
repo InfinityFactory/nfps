@@ -137,13 +137,13 @@ def put(t,span=1):                   # span = banks a picture may cover. -> (ban
   cursor[:]=[b,o];assert b<1024
   return first
 sets=[];seen={}
-def pose(im,force,rule,k,boss=0):
+def pose(im,force,rule,k,boss=0,touch=lambda im:0):    # touch: last changes, at the final size
   hh=(HX if boss else HS)[k];w=round(hh*2/3) if boss else round(hh/2);i=k+16*boss
-  bx=Image.new('RGBA',(ew[i]*8,eh[i]*16),(0,0,0,0));bx.paste(shrink(im,w,hh),((ew[i]*8-w)//2,eh[i]*16-hh))
+  bx=Image.new('RGBA',(ew[i]*8,eh[i]*16),(0,0,0,0));im=shrink(im,w,hh);touch(im);bx.paste(im,((ew[i]*8-w)//2,eh[i]*16-hh))
   a,t=pieces(bx,force,rule);key=str((a,t))
   if key not in seen: seen[key]=(put(t,1+boss),a)
   return seen[key]
-for t in range(len(TYPES)): sets.append([pose(soldier(t,p),None,RULE[t],k,t==BIG) for p in range(10) for k in range(16)])
+for t in range(len(TYPES)): sets.append([pose(soldier(t,p),None,RULE[t],k,t==BIG,lambda im:touch(t,p,im)) for p in range(10) for k in range(16)])
 sets.append([pose(item(p),None,IRULE[p],k) for p in range(len(IRULE)) for k in range(16)])
 print("soldier banks",len(sbank))
 # ---- weapons: 7 frames each, with the muzzle flash and the crosshair in the same bank
@@ -153,25 +153,17 @@ d.polygon([(12,3),(14,7),(18,6),(16,10),(15,15),(9,15),(8,10),(5,6),(10,7)],fill
 NG=18;NB=NG*4;NF=12;FT_=NG*2;CR=FT_+7
 gunt=[];flo=[];gbank=[]
 for w in range(len(WEAPONS)):
-  own=gunpal(w)
-  fr=[pieces(shrink(weapon(w,f),48,48),own,GRULE) for f in range(7)]
-  lay=[k for k in range(18) if any(a[k]!=255 for a,_ in fr)]
-  # one palette for each piece in all frames: the one that loses least over the seven
-  def loss(k,n):
-    e=0
-    for f in range(7):
-      if fr[f][0][k]!=255: piece(shrink(weapon(w,f),48,48),k%6*8,k//6*16,n,GRULE);e+=piece.err
-    return e
-  pal={k:own(k%6*8,k//6*16) if own else min((3,1,0),key=lambda n:loss(k,n)) for k in lay}
-  fr=[pieces(shrink(weapon(w,f),48,48),lambda x,y:pal.get(x//8+y//16*6,1),GRULE) for f in range(7)]
+  fr=[weaponcut(shrink(weapon(w,f),48,48)) for f in range(7)]
   # the end of the barrel, in the recoil frame, goes under the crosshair, and the flash on it
   im=shrink(weapon(w,3),48,48);top=im.getbbox()[1]
   end=[x for y in range(top,top+5) for x in range(48) if im.getpixel((x,y))[3]];mid=round((min(end)+max(end)+1)/2)
-  for n in range(NG): gunt+=[95+lay[n]//6*16,n*2+1,pal[lay[n]],128-mid+lay[n]%6*8] if n<len(lay) else [255,1,0,0]
   for k in range(3): flo+=[95+top-12,FT_+k*2+1,2,116+k*8]
-  for a,t in fr:
-    b=[]
-    for k in lay: b+=t[k*2:k*2+2]
+  for a in fr:
+    b=[];o=[]
+    for y,row in enumerate(a):
+      for x,n,t in row: o+=[95+y*16,len(b)+1,n,128-mid+x];b+=[t[:8],t[8:]]
+    assert len(o)<=NB,'too many sprites in a weapon'
+    gunt.append(o+[255,1,0,0]*(NG-len(o)//4))
     b+=[[[0]*8]*8]*(FT_-len(b))
     for k in range(3): b+=[[[fl.getpixel((k*8+i,j+z)) for i in range(8)] for j in range(8)] for z in(0,8)]
     for rows in(["...#....","...#....","........","##...##.","........","...#....","...#....","........"],["##...##.","#.....#.","...#....","..###...","...#....","#.....#.","##...##.","........"]):
@@ -234,13 +226,21 @@ T('eu',eU);T('el',eL);T('ct',ct,1);T('esz',esz);T('ew',ew);T('eh',eh);T('flo',fl
 for i in range(4): T('big%d'%i,big[i])
 T('small',small);T('kdoor',kdoor,1);T('eszb',eszb)
 seg('START');T('nt',nt,1);T('xs',xs,1);T('ktrom',sum(krow,[]),1);seg('RODATA')
-T('gunoam',gunt);NW=len(WEAPONS);out.write('gunl: .lobytes '+','.join('gunoam+%d'%(i*NB) for i in range(NW))+'\ngunh: .hibytes '+','.join('gunoam+%d'%(i*NB) for i in range(NW))+'\n');T('flast',[(i+1)*NF-1 for i in range(NW)]);T('gbl',gbank);T('gbh',[b>>8 for b in gbank])
+NW=len(WEAPONS)
+T('flast',[(i+1)*NF-1 for i in range(NW)]);T('gbl',gbank);T('gbh',[b>>8 for b in gbank])
 # For each set of sprites (one for each type, then the items), 160 pictures (pose*16+size) and four tables:
 # bank, bank high bits + first tile*4, address of the piece palettes (low, high)
 room=[0x2000]*4;SEG=[]                 # each set goes to the first of the four banks with room for it
 for v in sets:
   n=640+sum(map(len,{str(a):a for _,a in v}.values()));k=next((k for k in range(4) if room[k]>=n),None)
   assert k is not None,'too many sprites';room[k]-=n;SEG.append(k)
+k=next((k for k in range(4) if room[k]>=len(gunt)*NB),None);assert k is not None,'no room for the weapons'
+room[k]-=len(gunt)*NB;seg('SPR%d'%k)
+for i,o in enumerate(gunt): T('gun%d'%i,o)
+seg('RODATA');gl=[('gun%d'%(i//8*7+i%8) if i%8<7 else '0') for i in range(NW*8)]   # as gbl: 8 for each weapon, the last unused
+for n,q in(('gunl','lo'),('gunh','hi')):
+  for i in range(0,len(gl),8): out.write((n+':' if i==0 else '')+' .%sbytes '%q+','.join(gl[i:i+8])+'\n')
+out.write('WGUN=%d\n'%(0x83+k))
 for i,v in enumerate(sets):
   seg('SPR%d'%SEG[i]);uni={}
   for _,a in v: uni.setdefault(str(a),(len(uni),a))

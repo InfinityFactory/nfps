@@ -3,6 +3,16 @@
 All notable changes are listed here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.1.1 - 2026-12-23
+
+- Weapons: each frame is cut into sprites that follow hands, sleeves, wood and
+  metal, so that colours no longer spread from one to the other.
+- Black in place of dark green in the sprites: outlines of hands and sleeves are
+  those of the drawings, and green soldiers have black outlines, boots and rifle.
+- The nose and mouth of green soldiers are drawn for each size.
+- The shadows on skin and red uniforms are brown, no longer dark red.
+- Web page: light grey is neutral, as on the console, no longer beige.
+
 ## 1.1.0 - 2026-12-23
 
 First public release.

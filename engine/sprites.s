@@ -83,8 +83,8 @@ pnext:
 sprites:
  ldy wpn
  cpy wshown
- beq :+++
- sty wshown       ; new weapon: its sprites, then its tables
+ beq :++
+ sty wshown       ; new weapon: its flash
  tya
  asl
  asl
@@ -92,17 +92,9 @@ sprites:
  sta wbase
  lda wflash,y
  sta ftmr
- lda gunl,y
- sta p
- lda gunh,y
- sta p+1
- ldy #NB-1
-: lda (p),y
- sta $0200,y
- dey
- bpl :-
- ldx wpn
- lda flast,x
+ lda #$ff
+ sta gshown
+ lda flast,y
  tax
  ldy #NF-1
 : lda flo,x
@@ -136,6 +128,23 @@ gset:
  sta sbk+4
  lda gbh,x
  sta sbkh+4
+ cpx gshown       ; each frame has its own sprites
+ beq :++
+ stx gshown
+ lda gunl,x
+ sta p
+ lda gunh,x
+ sta p+1
+ lda #WGUN
+ sta $5115
+ ldy #NB-1
+: lda (p),y
+ sta $0200,y
+ dey
+ bpl :-
+ lda #WRENDER
+ sta $5115
+:
  ldx #NF-1
  lda ftmr
  cmp gunt

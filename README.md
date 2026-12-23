@@ -234,7 +234,7 @@ python3 tools/cut_sheet.py drawing.png games/steel-fortress/art/items.png items 
 - Tested in the emulators jsnes and Mesen 2, not on a real console. The vblank
   transfer has very little time to spare.
 - With several soldiers in view while running, some images take three frames
-  (20 per second): about 7% of them when a bot plays the ten levels.
+  (20 per second): about 8% of them when a bot plays the ten levels.
 - The NES shows 8 sprites per line: the boss, soldiers at close range and
   groups may flicker. The engine alternates what is dropped, so that nothing
   stays invisible unless it overlaps something nearer.

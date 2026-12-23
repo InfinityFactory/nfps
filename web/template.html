@@ -13,6 +13,7 @@ const N=16384,ring=new Float32Array(N);let wr=0,rd=0,ac=null,mute=false,lastv=0;
 const Ctx=window.AudioContext||window.webkitAudioContext,rate=(()=>{try{const t=new Ctx(),r=t.sampleRate;t.close();return r}catch(e){return 48000}})();
 const nes=new J.NES({emulateSound:true,sampleRate:rate,onAudioSample(l,r){if(ac&&wr-rd<N-1){ring[wr++&N-1]=(l+r)/2}},onFrame(b){for(let i=0;i<61440;i++)px[i]=b[i]|0xff000000}});
 nes.loadROM(atob("/*ROM*/"));
+{const t=nes.ppu.palTable;t.curTable[16]=0xbcbcbc;t.makeTables();t.currentEmph=-1;t.setEmphasis(0);nes.ppu.updatePalettes()} // light grey ($10) is beige in jsnes, on the console it is neutral
 function label(){b.textContent="Sound: "+(mute||!ac?"off":"on")}
 function start(){if(ac){if(ac.state=="suspended")ac.resume();return}
  try{ac=new Ctx({sampleRate:rate});const s=ac.createScriptProcessor(1024,0,1);s.onaudioprocess=e=>{const o=e.outputBuffer.getChannelData(0);

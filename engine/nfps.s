@@ -135,6 +135,7 @@ prs: .res 26     ; first wall row in the previous image
 wpn: .res 1      ; weapon in hand
 wshown: .res 1   ; weapon whose sprites are in OAM
 wbase: .res 1    ; first frame of the weapon in gbl
+gshown: .res 1   ; frame of the weapon whose sprites are in OAM
 set: .res 1      ; sprite set of the entity
 bankh: .res 1    ; high bits of its bank
 ftmr: .res 1     ; shot timer above which the flash is visible

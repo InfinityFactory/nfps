@@ -147,6 +147,29 @@ LABELS={'KEY':'KEY'}       # words that come and go on the panel: level.py finds
 # ---- sprites
 # Sheets of cells four times the largest size in the game, made by cut_sheet.py.
 # Soldiers and boss: 0-3 walk, 4 aim, 5 fire, 6 hit, 7-8 dying, 9 dead. items.png: medkit, ammo, key, shotgun, machine gun.
+def touch(t,pose,im):
+  """After a soldier was made smaller: nose and mouth of the rifleman, drawn again pixel by pixel, or they become stains"""
+  if t or pose>3: return
+  w,h=im.size;f=h/320;cx=round((86,84,82,84)[pose]*f-.5)
+  skin=lambda x,y:(q:=im.getpixel((x,y)))[3] and q[0]>140 and q[0]>q[1]+8
+  row=lambda y:[x for x in range(max(0,round(cx-22*f)),round(cx+22*f)+1) if skin(x,y)]
+  for y in range(round(64*f),round(92*f)):                    # a clean face below the eyes
+    if len(r:=row(y))>2:
+      for x in range(r[0],r[-1]+1): im.putpixel((x,y),C['SK']+(255,))
+  ys=[]
+  for y in range(round(40*f),round(92*f)):
+    if sum(skin(x,y) for x in range(cx-1,cx+2))>1:
+      if ys and y-ys[-1]>1: ys=[]
+      ys.append(y)
+  n=len(ys)
+  if n<4: return                                              # too far to see them
+  chin=ys[-1];r=row(chin-(2 if n>4 else 1));k=len(r)
+  if not k: return
+  def bar(y,l):
+    a=round((r[0]+r[-1]-l+1)/2+.01)
+    for x in range(a,a+l): im.putpixel((x,y),C['BK']+(255,))
+  if n>5: m=chin-1-(n>7);bar(m,(3 if k%2 else 4) if k>6 else 3 if k%2 else 2);bar(m-2-(n>9),2)
+  else: bar(chin-1,2 if k%2==0 else 1 if k<5 else 3)
 BIG=5                 # the type that is a boss: larger sizes and twice the sprites
 TYPES=['rifleman','officer','heavy','commando','trooper','boss','trooper','officer']
 def dye(im,light,mid,dark,flash):
@@ -216,15 +239,18 @@ WEAPONS=['pistol','shotgun','machinegun']
 def weapon(w,f):
   """Frame f of weapon w: 0-2 at rest, 3-4 recoil, 5-6 action. A sheet art/<name>.png (3 cells) replaces the drawing"""
   if os.path.exists(ART+WEAPONS[w]+'.png'):
-    im=cell(sheet(WEAPONS[w]),(0,0,0,1,1,2,2)[f],3,192,192);o=Image.new('RGBA',im.size,(0,0,0,0));o.paste(im,(0,(0,1,2,0,2,0,2)[f]*4));return o
+    im=cell(sheet(WEAPONS[w]),(0,0,0,1,1,2,2)[f],3,192,192);o=Image.new('RGBA',im.size,(0,0,0,0))
+    for y in range(116 if w==1 else 0,192):   # only the pump of the shotgun is red: on hands and wrists it would look like blood
+      for x in range(192):
+        r,g,b,a=im.getpixel((x,y))
+        if a and r>120 and g<95 and b<80: im.putpixel((x,y),C['DR']+(255,))
+    o.paste(im,(0,(0,1,2,0,2,0,2)[f]*4));return o
   dy,act,tilt=GF[f]
   return (pistol,gun,machinegun)[w](dy,act,tilt)
-def gforce(tx,ty): return (1 if ty==0 else 3 if ty==16 else {32:3,40:0}.get(tx,1))
-def gunpal(w): return gforce if w==1 and not os.path.exists(ART+'shotgun.png') else None   # fixed palettes, or None to choose the best
 GF=[(0,0,0),(1,0,0),(2,0,0),(9,0,1.5),(5,0,1),(2,6,0),(3,8,0)]
 # but skin, cloth and flames must keep their hue. (colour, palette): (replacement, weight)
 # Rules for each soldier (see piece in tools/sprites.py): colours swapped before anything else, palettes allowed, changed weights
-RULE=[({'GY':'DG','LG':'G','DR':'DG'},(0,),{('BK',1):(0,2500)},.2),
+RULE=[({'DG':'G','GY':'BK','DR':'BK'},(0,),{('RD',0):(2,3000)},.2),
  ({'GY':'LG','DG':'BK','G':'LG'},(1,2,3),{('SK',1):(2,5000),('LG',3):(0,12000),('WH',3):(2,6000),('BK',3):(0,200),('OR',1):(2,60000),('LG',2):(0,26000),('BK',2):(0,9000)},.2),
  ({'GY':'SK','LG':'SK','BK':'DR','G':'DR','DG':'DR'},(2,3),{('OR',3):(2,3000),('DR',2):(0,12000),('SK',2):(2,12000)}),
  ({'GY':'SK','LG':'SK','BK':'DR','G':'DR','DG':'DR'},(2,3),{('OR',3):(1,12000),('WH',3):(2,30000),('DR',2):(0,3000),('SK',2):(2,6500)}),
@@ -232,7 +258,6 @@ RULE=[({'GY':'DG','LG':'G','DR':'DG'},(0,),{('BK',1):(0,2500)},.2),
  ({'G':'LG','DG':'BK','SK':'WH'},(1,2,3),{('GY',1):(1,600),('OR',1):(2,60000),('RD',1):(0,60000),('LG',2):(2,3000),('GY',2):(0,9000),('BK',2):(0,7000),('GY',3):(0,1200),('BK',3):(0,300),('LG',3):(2,12000),('WH',3):(2,11000)}),
  ({},(2,3),{('OR',3):(1,9000),('BK',2):(0,2500),('SK',2):(2,3000)}),
  ({},(1,2,3),{('RD',1):(0,60000),('OR',1):(2,60000),('DR',1):(0,9000),('SK',1):(2,60000),('BK',3):(0,200),('WH',3):(2,500),('LG',3):(2,9000),('DR',2):(0,6000)})]
-GRULE=({},(0,1,2,3),{('DR',0):(0,9000),('DR',1):(0,3000),('BK',3):(0,2500),('GY',3):(0,4000),('LG',3):(0,9000),('WH',3):(2,9000),('LG',0):(0,9000),('WH',0):(2,9000),('BK',0):(0,2500),('SK',1):(2,25000)})   # weapons
 if __name__=='__main__':
   o=Image.new('RGB',(1300,1540),(60,60,90))
   for t in range(len(TYPES)):
@@ -240,5 +265,5 @@ if __name__=='__main__':
   for p in range(10): show(shrink(soldier(5,p),64,96),o,p*130,1220,2,None,RULE[5])
   for p in range(6): show(shrink(item(p),40,80),o,p*80+850,720,2,None,IRULE[p])
   for w in range(3):
-    for n,p in enumerate((0,3,6)): show(shrink(weapon(w,p),48,48),o,w*320+n*100,1420,2,gunpal(w),GRULE)
+    for n,p in enumerate((0,3,6)): showcut(shrink(weapon(w,p),48,48),o,w*320+n*100,1420,2)
   o.save(sys.argv[1])

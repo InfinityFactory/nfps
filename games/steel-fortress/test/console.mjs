@@ -4,6 +4,7 @@ import fs from 'fs';import {createRequire} from 'module';
 const {NES}=createRequire(import.meta.url)('../../../web/vendor/jsnes.min.js');
 let fb;export const nes=new NES({onFrame:b=>fb=b,emulateSound:false});
 nes.loadROM(fs.readFileSync('dist/steel-fortress.nes').toString('latin1'));
+{const t=nes.ppu.palTable;t.curTable[16]=0xbcbcbc;t.makeTables();t.currentEmph=-1;t.setEmphasis(0);nes.ppu.updatePalettes()}   // as in web/template.html: light grey is neutral
 export const sym=Object.fromEntries(fs.readFileSync('build/steel-fortress/game.lbl','utf8').trim().split('\n').map(l=>{const a=l.split(' ');return[a[2].slice(1),parseInt(a[1],16)]}));
 const m=nes.cpu.mem;
 export const g=(k,i=0)=>m[sym[k]+i];
