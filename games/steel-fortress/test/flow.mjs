@@ -1,5 +1,5 @@
 // Checks that need no aiming: idle player, random buttons, doors and exits, screens between levels, death, codes, ending
-// usage: node games/steel-fortress/test/flow.mjs idle|random <frames>, or doors|boss|screens|codes|map|ammo|circle
+// usage: node games/steel-fortress/test/flow.mjs idle|random <frames>, or doors|boss|screens|codes|map|ammo|circle|sides
 // Copyright (c) 2026 Infinity Factory. SPDX-License-Identifier: GPL-3.0-only. More in LICENSING.md
 import {nes,g,put,btn,snap,vblank,LETTERS,A,B,SELECT,START,UP,LEFT,RIGHT} from './console.mjs';
 const MODE=process.argv[2],MAX=+process.argv[3],log=[];let F=0,bad=false,gs=-1,ld=0,lf=0,hist={};
@@ -14,6 +14,7 @@ const until=(f,b,n=900)=>{for(;n>0&&!f();n-=12)if(b!==undefined)tap(b);else run(
 const playing=()=>g('gstate')==1;
 const place=(x,y,dir)=>{put('pxh',x);put('pxl',128);put('pyh',y);put('pyl',128);put('angh',dir);put('angl',0)};
 const calm=()=>{for(let i=0;i<g('nmen');i++){put('est',6,i);put('etim',0,i)}};
+const room=()=>{for(let i=0;i<256;i++){const x=i&15,y=i>>4;put('map',x>2&&x<13&&y>2&&y<13?0:1,i)}calm()};            // an empty room
 const enter=k=>{run(60);tap(SELECT);run(30);LETTERS(k).forEach((c,i)=>put('code',c,i));tap(A);return until(playing,START)};   // start from level k
 const DX=[1,0,-1,0],DY=[0,1,0,-1];
 const beside=k=>{for(let c=0;c<256;c++)if(g('map',c)==k)for(let d=0;d<4;d++){const x=c%16-DX[d],y=(c>>4)-DY[d];if(x>=0&&x<16&&y>=0&&y<16&&!g('map',x+y*16))return[x,y,d]}};
@@ -44,7 +45,6 @@ if(MODE=='circle'){                                                 // B + up + 
  run(60);see(until(playing,START),'level 1');run(60);
  const P=()=>[g('pxh')+g('pxl')/256,g('pyh')+g('pyl')/256],ang=()=>g('angh')*256+g('angl'),turn=(a,b)=>((b-a)%1024+1536)%1024-512;
  const all=(...b)=>{for(const k of[B,UP,LEFT,RIGHT])btn(k,b.includes(k))};
- const room=()=>{for(let i=0;i<256;i++){const x=i&15,y=i>>4;put('map',x>2&&x<13&&y>2&&y<13?0:1,i)}calm()};
  const start=(x,y,d,xl=128)=>{all();run(4);room();put('hp',100);place(x,y,d);put('pxl',xl);run(4)};
  const soldier=(x,y)=>{put('est',0,0);put('ehp',9,0);put('hp',100);[['exh',x|0],['exl',x%1*256],['eyh',y|0],['eyl',y%1*256]].forEach(([k,v])=>put(k,v,0))};
  for(const [name,b,s] of[['right',RIGHT,-1],['left',LEFT,1]])for(const R of[1.6,2.2]){
@@ -62,6 +62,20 @@ if(MODE=='circle'){                                                 // B + up + 
   start(8,s>0?12:3,0);put('angl',s>0?200:56);put('angh',s>0?0:3);run(4);p=P();all(B,UP,b);run(240);const q=P();
   see(q.every(v=>v>3.2&&v<12.8)&&Math.hypot(q[0]-p[0],q[1]-p[1])>.3,name+', at an angle to a wall: it slides, turned '+turn(s>0?200:824,ang()))}
  all()}
+if(MODE=='sides'){                                                  // more than 8 sprites on a line: the first in the list win, so the order must change from an image to the next
+ run(60);see(until(playing,START),'level 1');run(60);
+ const FIRST=88,soldiers=l=>{room();for(let i=0;i<g('nmen');i++)put('est',7,i);place(4,8,0);put('hp',100);put('mtim',0);l.forEach(([d,side],i)=>{put('est',0,i);put('etim',0,i);put('ehp',9,i);[['exh',4.5+d],['eyh',8.5+side]].forEach(([k,v])=>{put(k,v|0,i);put(k.replace('h','l'),v%1*256,i)})})};
+ const images=l=>{soldiers(l);run(12);const r=[];for(let n=0;n<8;n++){const c=g('drawn');for(let i=0;i<9&&g('drawn')==c;i++){soldiers(l);run(1)}
+  const o=[];for(let i=FIRST;i<256;i+=4){const[y,t,,x]=nes.ppu.spriteMem.slice(i,i+4);if(y<239)o.push({y,x,who:t>>6|(t&1)<<2})}r.push(o)}return r};   // who: 0 is the nearest
+ const feet=(o,w)=>{const e=o.filter(s=>s.who==w),y=Math.max(...e.map(s=>s.y));return e.filter(s=>s.y==y).map(s=>s.x).join(' ')};
+ const way=(o,w)=>{const f=feet(o,w).split(' ');return Math.sign(f[f.length-1]-f[0])};   // 1: from the left, -1: from the right
+ const turned=(r,w)=>r.every((o,i)=>way(o,w)&&(!i||way(o,w)==-way(r[i-1],w)));
+ const show=(r,w)=>feet(r[0],w)+' / '+feet(r[1],w);
+ let r=images([[1.7,0]]);snap('sides1');see(turned(r,0),'a soldier alone, feet: '+show(r,0));
+ r=images([[1.7,-.6],[2.2,.8]]);snap('sides2');see(turned(r,0)&&turned(r,1),'two apart, feet: '+show(r,0)+', '+show(r,1));
+ see(r.every((o,i)=>!i||o[0].who!=r[i-1][0].who),'two apart: each comes first in turn');
+ r=images([[3,.2],[1.7,0]]);snap('sides3');see(turned(r,0)&&turned(r,1),'one behind the other, feet: '+show(r,0)+', '+show(r,1));
+ see(r.every(o=>o.every((s,i)=>!i||s.who>=o[i-1].who)),'one behind the other: the nearer is always in front')}
 if(MODE=='boss'){enter(10);see(g('level')==9&&g('wown')==7,'level 10 by code, with all weapons');
  calm();const b=g('linfo',5)-1;put('est',1,b);put('key',1);put('hp',100);const a=beside(3);place(...a);btn(UP,1);run(30);see(playing()&&g('mtype')==3&&g('mtim'),'boss alive: exit shut');
  put('est',6,b);run(60);btn(UP,0);see(g('gstate')==3,'boss down: won');

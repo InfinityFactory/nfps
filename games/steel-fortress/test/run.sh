@@ -1,5 +1,5 @@
 #!/bin/sh
-# A bot finishes each level, then random buttons, an idle player, doors, boss, screens, codes and circling. Six at a time
+# A bot finishes each level, then random buttons, an idle player, doors, boss, screens, codes, circling and flicker. Six at a time
 # Copyright (c) 2026 Infinity Factory. SPDX-License-Identifier: GPL-3.0-only. More in LICENSING.md
 cd "$(dirname "$0")/../../.."
 xargs -P 6 -L 1 node --no-warnings <<END
@@ -22,4 +22,5 @@ games/steel-fortress/test/flow.mjs codes
 games/steel-fortress/test/flow.mjs map
 games/steel-fortress/test/flow.mjs ammo
 games/steel-fortress/test/flow.mjs circle
+games/steel-fortress/test/flow.mjs sides
 END

@@ -566,6 +566,8 @@ noaim:
  lda drawn         ; start from the other side on alternate images:
  lsr               ; with too many sprites on a line, flicker instead of vanishing
  bcc :+
+ bit ostep         ; not if the list is being filled from the end: that already turns the columns round
+ bmi :+
  ldy wid
  dey
  sty c1

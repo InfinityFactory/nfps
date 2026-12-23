@@ -1,6 +1,6 @@
 {
  "title": "Steel Fortress",
- "version": "1.1.1",
+ "version": "1.1.2",
  "help": "Click the game, then press Enter to start (Q to enter a code). Arrow keys to move and turn, space to fire, Shift + left/right to strafe, Shift + up + left/right to circle around an enemy, Q to change weapon, Enter for the map. Push against doors, and walls, to open them",
  "source": "https://github.com/InfinityFactory/nfps",
  "notice": [

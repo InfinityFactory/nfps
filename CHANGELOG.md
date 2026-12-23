@@ -3,6 +3,11 @@
 All notable changes are listed here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.1.2 - 2026-12-23
+
+- Fixed: with more than 8 sprites on a line, a soldier alone at close range always
+  lost the same side, such as a leg. Now the two sides flicker in turn.
+
 ## 1.1.1 - 2026-12-23
 
 - Weapons: each frame is cut into sprites that follow hands, sleeves, wood and
